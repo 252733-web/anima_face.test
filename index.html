@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나는 어떤 동물을 닮았을까? - 동물상 테스트</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>나는 어떤 동물을 닮았을까?</h1>
+            <p>성별을 선택하고 사진 1장을 업로드하면 닮은 동물상과 대표 연예인을 알려드려요.</p>
+        </header>
+
+        <!-- 모드 전환 탭 -->
+        <div class="mode-tabs">
+            <button type="button" id="tab-solo" class="mode-tab active">혼자 테스트</button>
+            <button type="button" id="tab-compare" class="mode-tab">나와 친구 케미</button>
+        </div>
+
+        <!-- [모드 1] 혼자 테스트 입력 영역 -->
+        <section id="solo-input-section" class="card input-section">
+            <div class="gender-group">
+                <p class="section-label">1. 성별 선택</p>
+                <div class="gender-options">
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="female" checked>
+                        <span>여성</span>
+                    </label>
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="male">
+                        <span>남성</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="upload-group">
+                <p class="section-label">2. 사진 업로드</p>
+                <p class="helper-text">※ 한 번 분석할 때 이미지는 1장만 선택할 수 있습니다. (클릭 또는 드래그 앤 드롭)</p>
+                <input type="file" id="image-upload" accept="image/*">
+                <div id="drop-zone" class="preview-box">
+                    <span id="preview-placeholder">여기에 사진을 끌어다 놓거나<br>위 파일 선택 버튼을 눌러주세요.</span>
+                    <img id="preview-image" alt="업로드된 사진 미리보기">
+                </div>
+            </div>
+
+            <button type="button" id="analyze-btn" class="primary-btn">동물상 분석하기</button>
+        </section>
+
+        <!-- [모드 2] 나와 친구 케미 비교 입력 영역 -->
+        <section id="compare-input-section" class="card input-section" style="display: none;">
+            <p class="section-label">두 사람의 사진을 각각 1장씩 올려주세요</p>
+            <p class="helper-text">※ 각 칸을 클릭하거나 사진을 끌어다 놓을 수 있습니다.</p>
+
+            <div class="compare-upload-grid">
+                <!-- 나 -->
+                <div class="compare-upload-item">
+                    <p class="compare-label">나</p>
+                    <input type="file" id="compare-upload-1" accept="image/*" hidden>
+                    <div id="compare-drop-1" class="preview-box compare-preview-box">
+                        <span id="compare-placeholder-1">내 사진<br>올리기</span>
+                        <img id="compare-preview-1" class="compare-preview-img" alt="내 사진 미리보기">
+                    </div>
+                </div>
+
+                <!-- 친구/연인 -->
+                <div class="compare-upload-item">
+                    <p class="compare-label">친구 · 연인</p>
+                    <input type="file" id="compare-upload-2" accept="image/*" hidden>
+                    <div id="compare-drop-2" class="preview-box compare-preview-box">
+                        <span id="compare-placeholder-2">친구 사진<br>올리기</span>
+                        <img id="compare-preview-2" class="compare-preview-img" alt="친구 사진 미리보기">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="compare-analyze-btn" class="primary-btn">두 사람의 케미 보기</button>
+        </section>
+
+        <!-- 로딩 영역 -->
+        <section id="loading-section" class="card loading-section" style="display: none;">
+            <div class="loading-spinner-wrap">
+                <div class="loading-spinner"></div>
+                <span id="loading-emoji" class="loading-emoji">🐶</span>
+            </div>
+            <p class="loading-title">얼굴의 특징을 꼼꼼히 살펴보는 중...</p>
+            <p id="loading-message" class="loading-message">눈매와 분위기를 분석하고 있어요 ✨</p>
+        </section>
+
+        <!-- [모드 1] 혼자 테스트 결과 영역 -->
+        <section id="result-section" class="card result-section" style="display: none;">
+            <p class="result-badge">분석 결과 1순위</p>
+            <p id="analysis-mode" class="analysis-mode"></p>
+            <div id="result-emoji" class="result-emoji">🐶</div>
+            <h2 id="result-title">강아지상 (0.0%)</h2>
+            <p id="sub-animal-combo" class="sub-animal-combo"></p>
+            <p id="result-desc" class="result-desc"></p>
+
+            <div class="style-tip-box">
+                <p class="style-tip-title">✨ 잘 어울리는 스타일 & 메이크업 팁</p>
+                <p id="style-tip-text" class="style-tip-text"></p>
+            </div>
+
+            <div class="celeb-box">
+                <p class="celeb-title">같은 동물상 대표 연예인</p>
+                <div id="celeb-name" class="celeb-tags"></div>
+            </div>
+
+            <div class="table-wrapper">
+                <h3>동물상별 닮은 비율</h3>
+                <div id="result-bars" class="result-bars"></div>
+            </div>
+
+            <div class="result-actions">
+                <button type="button" id="save-img-btn" class="primary-btn">결과 카드 이미지로 저장하기</button>
+                <button type="button" id="share-btn" class="secondary-btn">결과 링크 공유하기</button>
+                <button type="button" id="retry-btn" class="ghost-btn">다시 테스트하기</button>
+            </div>
+        </section>
+
+        <!-- [모드 2] 나와 친구 케미 결과 영역 -->
+        <section id="compare-result-section" class="card result-section" style="display: none;">
+            <p class="result-badge">케미 분석 결과</p>
+            <p id="compare-analysis-mode" class="analysis-mode"></p>
+
+            <div class="compare-result-cards">
+                <div class="compare-person-card">
+                    <p class="compare-person-role">나</p>
+                    <div id="compare-emoji-1" class="compare-emoji">🐶</div>
+                    <p id="compare-title-1" class="compare-person-title">강아지상</p>
+                    <p id="compare-percent-1" class="compare-person-percent">0%</p>
+                </div>
+
+                <div class="compare-plus">+</div>
+
+                <div class="compare-person-card">
+                    <p class="compare-person-role">친구 · 연인</p>
+                    <div id="compare-emoji-2" class="compare-emoji">🐱</div>
+                    <p id="compare-title-2" class="compare-person-title">고양이상</p>
+                    <p id="compare-percent-2" class="compare-person-percent">0%</p>
+                </div>
+            </div>
+
+            <h2 id="chemi-title" class="chemi-title">찰떡궁합!</h2>
+            <p id="chemi-score" class="chemi-score">케미 지수 95%</p>
+
+            <!-- 케미 지수 막대 게이지 -->
+            <div class="chemi-gauge-wrap">
+                <div class="chemi-gauge-track">
+                    <div id="chemi-gauge-fill" class="chemi-gauge-fill"></div>
+                </div>
+            </div>
+
+            <p id="chemi-desc" class="result-desc"></p>
+
+            <!-- 두 사람의 동물상별 닮은 비율 막대 그래프 비교 -->
+            <div class="compare-bars-grid">
+                <div class="compare-bars-box">
+                    <h3 class="compare-bars-title">나의 닮은 비율</h3>
+                    <div id="compare-bars-1" class="result-bars"></div>
+                </div>
+                <div class="compare-bars-box">
+                    <h3 class="compare-bars-title">친구 · 연인의 닮은 비율</h3>
+                    <div id="compare-bars-2" class="result-bars"></div>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button type="button" id="compare-save-img-btn" class="primary-btn">케미 결과 카드 이미지로 저장하기</button>
+                <button type="button" id="compare-share-btn" class="secondary-btn">케미 결과 공유하기</button>
+                <button type="button" id="compare-retry-btn" class="ghost-btn">다른 사진으로 비교하기</button>
+            </div>
+        </section>
+
+        <!-- 최근 분석 기록 (localStorage) -->
+        <section id="history-section" class="card history-section" style="display: none;">
+            <div class="history-header">
+                <h3>최근 분석 기록</h3>
+                <button type="button" id="clear-history-btn" class="text-btn">기록 비우기</button>
+            </div>
+            <ul id="history-list" class="history-list"></ul>
+        </section>
+    </main>
+
+    <!-- Teachable Machine 라이브러리 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
